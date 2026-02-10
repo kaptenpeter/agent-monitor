@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Monitor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <span class="logo">🚀</span>
+                <h1>WEB TEAM</h1>
+            </div>
+            <div class="status-bar">
+                <span id="connection-status" class="status offline">OFFLINE</span>
+                <div class="controls">
+                    <button id="start-btn">START PROJECT</button>
+                    <button id="stop-btn" style="background-color: #dc3545;">STOP PROJECT</button>
+                    <button id="reset-btn" class="secondary">RESET PROJECT</button>
+                </div> <a id="website-link" href="/dev/index.html" target="_blank" class="hidden-link">OPEN WEBSITE</a>
+            </div>
+        </header>
+
+        <main>
+            <div class="main-container">
+                <fieldset id="chat-fieldset">
+                    <legend>Team Communication</legend>
+                    <div id="chat-container">
+                        <!-- Messages will appear here -->
+                        <div class="system-message">System initialized. Ready to start.</div>
+                    </div>
+                </fieldset>
+                <aside id="file-sidebar">
+                    <h3>FILES</h3>
+                    <ul id="file-list">
+                        <!-- Files will be populated here -->
+                    </ul>
+                </aside>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,584 @@
+Help on class ChatAgent in module agent_framework._agents:
+
+class ChatAgent(BaseAgent, typing.Generic)
+ |  ChatAgent(
+ |      chat_client: agent_framework._clients.ChatClientProtocol[+TOptions_co],
+ |      instructions: str | None = None,
+ |      *,
+ |      id: str | None = None,
+ |      name: str | None = None,
+ |      description: str | None = None,
+ |      tools: agent_framework._tools.ToolProtocol | collections.abc.Callable[..., typing.Any] | collections.abc.MutableMapping[str, typing.Any] | collections.abc.Sequence[agent_framework._tools.ToolProtocol | collections.abc.Callable[..., typing.Any] | collections.abc.MutableMapping[str, typing.Any]] | None = None,
+ |      default_options: Optional[+TOptions_co] = None,
+ |      chat_message_store_factory: collections.abc.Callable[[], agent_framework._threads.ChatMessageStoreProtocol] | None = None,
+ |      context_provider: agent_framework._memory.ContextProvider | None = None,
+ |      middleware: collections.abc.Sequence[agent_framework._middleware.AgentMiddleware | collections.abc.Callable[[agent_framework._middleware.AgentRunContext, collections.abc.Callable[[agent_framework._middleware.AgentRunContext], collections.abc.Awaitable[None]]], collections.abc.Awaitable[None]] | agent_framework._middleware.FunctionMiddleware | collections.abc.Callable[[agent_framework._middleware.FunctionInvocationContext, collections.abc.Callable[[agent_framework._middleware.FunctionInvocationContext], collections.abc.Awaitable[None]]], collections.abc.Awaitable[None]] | agent_framework._middleware.ChatMiddleware | collections.abc.Callable[[agent_framework._middleware.ChatContext, collections.abc.Callable[[agent_framework._middleware.ChatContext], collections.abc.Awaitable[None]]], collections.abc.Awaitable[None]]] | None = None,
+ |      **kwargs: Any
+ |  ) -> None
+ |
+ |  A Chat Client Agent.
+ |
+ |  This is the primary agent implementation that uses a chat client to interact
+ |  with language models. It supports tools, context providers, middleware, and
+ |  both streaming and non-streaming responses.
+ |
+ |  The generic type parameter TOptions specifies which options TypedDict this agent
+ |  accepts. This enables IDE autocomplete and type checking for provider-specific options.
+ |
+ |  Examples:
+ |      Basic usage:
+ |
+ |      .. code-block:: python
+ |
+ |          from agent_framework import ChatAgent
+ |          from agent_framework.openai import OpenAIChatClient
+ |
+ |          # Create a basic chat agent
+ |          client = OpenAIChatClient(model_id="gpt-4")
+ |          agent = ChatAgent(chat_client=client, name="assistant", description="A helpful assistant")
+ |
+ |          # Run the agent with a simple message
+ |          response = await agent.run("Hello, how are you?")
+ |          print(response.text)
+ |
+ |      With tools and streaming:
+ |
+ |      .. code-block:: python
+ |
+ |          # Create an agent with tools and instructions
+ |          def get_weather(location: str) -> str:
+ |              return f"The weather in {location} is sunny."
+ |
+ |
+ |          agent = ChatAgent(
+ |              chat_client=client,
+ |              name="weather-agent",
+ |              instructions="You are a weather assistant.",
+ |              tools=get_weather,
+ |              temperature=0.7,
+ |              max_tokens=500,
+ |          )
+ |
+ |          # Use streaming responses
+ |          async for update in agent.run_stream("What's the weather in Paris?"):
+ |              print(update.text, end="")
+ |
+ |      With typed options for IDE autocomplete:
+ |
+ |      .. code-block:: python
+ |
+ |          from agent_framework import ChatAgent
+ |          from agent_framework.openai import OpenAIChatClient, OpenAIChatOptions
+ |
+ |          client = OpenAIChatClient(model_id="gpt-4o")
+ |          agent: ChatAgent[OpenAIChatOptions] = ChatAgent(
+ |              chat_client=client,
+ |              name="reasoning-agent",
+ |              instructions="You are a reasoning assistant.",
+ |              options={
+ |                  "temperature": 0.7,
+ |                  "max_tokens": 500,
+ |                  "reasoning_effort": "high",  # OpenAI-specific, IDE will autocomplete!
+ |              },
+ |          )
+ |
+ |          # Or pass options at runtime
+ |          response = await agent.run(
+ |              "What is 25 * 47?",
+ |              options={"temperature": 0.0, "logprobs": True},
+ |          )
+ |
+ |  Method resolution order:
+ |      ChatAgent
+ |      BaseAgent
+ |      agent_framework._serialization.SerializationMixin
+ |      typing.Generic
+ |      builtins.object
+ |
+ |  Methods defined here:
+ |
+ |  async __aenter__(self) -> 'Self'
+ |      Enter the async context manager.
+ |
+ |      If any of the chat_client or local_mcp_tools are context managers,
+ |      they will be entered into the async exit stack to ensure proper cleanup.
+ |
+ |      Note:
+ |          This list might be extended in the future.
+ |
+ |      Returns:
+ |          The ChatAgent instance.
+ |
+ |  async __aexit__(
+ |      self,
+ |      exc_type: type[BaseException] | None,
+ |      exc_val: BaseException | None,
+ |      exc_tb: Any
+ |  ) -> None
+ |      Exit the async context manager.
+ |
+ |      Close the async exit stack to ensure all context managers are exited properly.
+ |
+ |      Args:
+ |          exc_type: The exception type if an exception was raised, None otherwise.
+ |          exc_val: The exception value if an exception was raised, None otherwise.
+ |          exc_tb: The exception traceback if an exception was raised, None otherwise.
+ |
+ |  __init__(
+ |      self,
+ |      chat_client: agent_framework._clients.ChatClientProtocol[+TOptions_co],
+ |      instructions: str | None = None,
+ |      *,
+ |      id: str | None = None,
+ |      name: str | None = None,
+ |      description: str | None = None,
+ |      tools: agent_framework._tools.ToolProtocol | collections.abc.Callable[..., typing.Any] | collections.abc.MutableMapping[str, typing.Any] | collections.abc.Sequence[agent_framework._tools.ToolProtocol | collections.abc.Callable[..., typing.Any] | collections.abc.MutableMapping[str, typing.Any]] | None = None,
+ |      default_options: Optional[+TOptions_co] = None,
+ |      chat_message_store_factory: collections.abc.Callable[[], agent_framework._threads.ChatMessageStoreProtocol] | None = None,
+ |      context_provider: agent_framework._memory.ContextProvider | None = None,
+ |      middleware: collections.abc.Sequence[agent_framework._middleware.AgentMiddleware | collections.abc.Callable[[agent_framework._middleware.AgentRunContext, collections.abc.Callable[[agent_framework._middleware.AgentRunContext], collections.abc.Awaitable[None]]], collections.abc.Awaitable[None]] | agent_framework._middleware.FunctionMiddleware | collections.abc.Callable[[agent_framework._middleware.FunctionInvocationContext, collections.abc.Callable[[agent_framework._middleware.FunctionInvocationContext], collections.abc.Awaitable[None]]], collections.abc.Awaitable[None]] | agent_framework._middleware.ChatMiddleware | collections.abc.Callable[[agent_framework._middleware.ChatContext, collections.abc.Callable[[agent_framework._middleware.ChatContext], collections.abc.Awaitable[None]]], collections.abc.Awaitable[None]]] | None = None,
+ |      **kwargs: Any
+ |  ) -> None
+ |      Initialize a ChatAgent instance.
+ |
+ |      Args:
+ |          chat_client: The chat client to use for the agent.
+ |          instructions: Optional instructions for the agent.
+ |              These will be put into the messages sent to the chat client service as a system message.
+ |
+ |      Keyword Args:
+ |          id: The unique identifier for the agent. Will be created automatically if not provided.
+ |          name: The name of the agent.
+ |          description: A brief description of the agent's purpose.
+ |          chat_message_store_factory: Factory function to create an instance of ChatMessageStoreProtocol.
+ |              If not provided, the default in-memory store will be used.
+ |          context_provider: The context providers to include during agent invocation.
+ |          middleware: List of middleware to intercept agent and function invocations.
+ |          default_options: A TypedDict containing chat options. When using a typed agent like
+ |              ``ChatAgent[OpenAIChatOptions]``, this enables IDE autocomplete for
+ |              provider-specific options including temperature, max_tokens, model_id,
+ |              tool_choice, and provider-specific options like reasoning_effort.
+ |              You can also create your own TypedDict for custom chat clients.
+ |              Note: response_format typing does not flow into run outputs when set via default_options.
+ |              These can be overridden at runtime via the ``options`` parameter of ``run()`` and ``run_stream()``.
+ |          tools: The tools to use for the request.
+ |          kwargs: Any additional keyword arguments. Will be stored as ``additional_properties``.
+ |
+ |      Raises:
+ |          AgentInitializationError: If both conversation_id and chat_message_store_factory are provided.
+ |
+ |  as_mcp_server(
+ |      self,
+ |      *,
+ |      server_name: str = 'Agent',
+ |      version: str | None = None,
+ |      instructions: str | None = None,
+ |      lifespan: collections.abc.Callable[['Server[Any]'], contextlib.AbstractAsyncContextManager[typing.Any]] | None = None,
+ |      **kwargs: Any
+ |  ) -> 'Server[Any]'
+ |      Create an MCP server from an agent instance.
+ |
+ |      This function automatically creates a MCP server from an agent instance, it uses the provided arguments to
+ |      configure the server and exposes the agent as a single MCP tool.
+ |
+ |      Keyword Args:
+ |          server_name: The name of the server.
+ |          version: The version of the server.
+ |          instructions: The instructions to use for the server.
+ |          lifespan: The lifespan of the server.
+ |          **kwargs: Any extra arguments to pass to the server creation.
+ |
+ |      Returns:
+ |          The MCP server instance.
+ |
+ |  get_new_thread(self, *, service_thread_id: str | None = None, **kwargs: Any) -> agent_framework._threads.AgentThread
+ |      Get a new conversation thread for the agent.
+ |
+ |      If you supply a service_thread_id, the thread will be marked as service managed.
+ |
+ |      If you don't supply a service_thread_id but have a conversation_id configured on the agent,
+ |      that conversation_id will be used to create a service-managed thread.
+ |
+ |      If you don't supply a service_thread_id but have a chat_message_store_factory configured on the agent,
+ |      that factory will be used to create a message store for the thread and the thread will be
+ |      managed locally.
+ |
+ |      When neither is present, the thread will be created without a service ID or message store.
+ |      This will be updated based on usage when you run the agent with this thread.
+ |      If you run with ``store=True``, the response will include a thread_id and that will be set.
+ |      Otherwise a message store is created from the default factory.
+ |
+ |      Keyword Args:
+ |          service_thread_id: Optional service managed thread ID.
+ |          kwargs: Not used at present.
+ |
+ |      Returns:
+ |          A new AgentThread instance.
+ |
+ |  async run(
+ |      self,
+ |      messages: str | agent_framework._types.ChatMessage | collections.abc.Sequence[str | agent_framework._types.ChatMessage] | None = None,
+ |      *,
+ |      thread: agent_framework._threads.AgentThread | None = None,
+ |      tools: agent_framework._tools.ToolProtocol | collections.abc.Callable[..., typing.Any] | collections.abc.MutableMapping[str, typing.Any] | list[agent_framework._tools.ToolProtocol | collections.abc.Callable[..., typing.Any] | collections.abc.MutableMapping[str, typing.Any]] | None = None,
+ |      options: Union[+TOptions_co, collections.abc.Mapping[str, Any], ForwardRef('ChatOptions[Any]'), NoneType] = None,
+ |      **kwargs: Any
+ |  ) -> agent_framework._types.AgentResponse[typing.Any]
+ |      Run the agent with the given messages and options.
+ |
+ |      Note:
+ |          Since you won't always call ``agent.run()`` directly (it gets called
+ |          through workflows), it is advised to set your default values for
+ |          all the chat client parameters in the agent constructor.
+ |          If both parameters are used, the ones passed to the run methods take precedence.
+ |
+ |      Args:
+ |          messages: The messages to process.
+ |
+ |      Keyword Args:
+ |          thread: The thread to use for the agent.
+ |          tools: The tools to use for this specific run (merged with default tools).
+ |          options: A TypedDict containing chat options. When using a typed agent like
+ |              ``ChatAgent[OpenAIChatOptions]``, this enables IDE autocomplete for
+ |              provider-specific options including temperature, max_tokens, model_id,
+ |              tool_choice, and provider-specific options like reasoning_effort.
+ |          kwargs: Additional keyword arguments for the agent.
+ |              Will only be passed to functions that are called.
+ |
+ |      Returns:
+ |          An AgentResponse containing the agent's response.
+ |
+ |  run_stream(
+ |      self,
+ |      messages: str | agent_framework._types.ChatMessage | collections.abc.Sequence[str | agent_framework._types.ChatMessage] | None = None,
+ |      *,
+ |      thread: agent_framework._threads.AgentThread | None = None,
+ |      tools: agent_framework._tools.ToolProtocol | collections.abc.Callable[..., typing.Any] | collections.abc.MutableMapping[str, typing.Any] | list[agent_framework._tools.ToolProtocol | collections.abc.Callable[..., typing.Any] | collections.abc.MutableMapping[str, typing.Any]] | None = None,
+ |      options: Union[+TOptions_co, collections.abc.Mapping[str, Any], NoneType] = None,
+ |      **kwargs: Any
+ |  ) -> collections.abc.AsyncIterable[agent_framework._types.AgentResponseUpdate]
+ |      Stream the agent with the given messages and options.
+ |
+ |      Note:
+ |          Since you won't always call ``agent.run_stream()`` directly (it gets called
+ |          through orchestration), it is advised to set your default values for
+ |          all the chat client parameters in the agent constructor.
+ |          If both parameters are used, the ones passed to the run methods take precedence.
+ |
+ |      Args:
+ |          messages: The messages to process.
+ |
+ |      Keyword Args:
+ |          thread: The thread to use for the agent.
+ |          tools: The tools to use for this specific run (merged with agent-level tools).
+ |          options: A TypedDict containing chat options. When using a typed agent like
+ |              ``ChatAgent[OpenAIChatOptions]``, this enables IDE autocomplete for
+ |              provider-specific options including temperature, max_tokens, model_id,
+ |              tool_choice, and provider-specific options like reasoning_effort.
+ |          kwargs: Additional keyword arguments for the agent.
+ |              Will only be passed to functions that are called.
+ |
+ |      Yields:
+ |          AgentResponseUpdate objects containing chunks of the agent's response.
+ |
+ |  ----------------------------------------------------------------------
+ |  Data and other attributes defined here:
+ |
+ |  AGENT_PROVIDER_NAME = 'microsoft.agent_framework'
+ |
+ |  __annotations__ = {'AGENT_PROVIDER_NAME': typing.ClassVar[str]}
+ |
+ |  __open_telemetry_agent__ = True
+ |
+ |  __orig_bases__ = (<class 'agent_framework._agents.BaseAgent'>, typing....
+ |
+ |  __parameters__ = (+TOptions_co,)
+ |
+ |  ----------------------------------------------------------------------
+ |  Methods inherited from BaseAgent:
+ |
+ |  as_tool(
+ |      self,
+ |      *,
+ |      name: str | None = None,
+ |      description: str | None = None,
+ |      arg_name: str = 'task',
+ |      arg_description: str | None = None,
+ |      stream_callback: collections.abc.Callable[[agent_framework._types.AgentResponseUpdate], None] | collections.abc.Callable[[agent_framework._types.AgentResponseUpdate], collections.abc.Awaitable[None]] | None = None
+ |  ) -> agent_framework._tools.FunctionTool[pydantic.main.BaseModel, str]
+ |      Create a FunctionTool that wraps this agent.
+ |
+ |      Keyword Args:
+ |          name: The name for the tool. If None, uses the agent's name.
+ |          description: The description for the tool. If None, uses the agent's description or empty string.
+ |          arg_name: The name of the function argument (default: "task").
+ |          arg_description: The description for the function argument.
+ |              If None, defaults to "Task for {tool_name}".
+ |          stream_callback: Optional callback for streaming responses. If provided, uses run_stream.
+ |
+ |      Returns:
+ |          A FunctionTool that can be used as a tool by other agents.
+ |
+ |      Raises:
+ |          TypeError: If the agent does not implement AgentProtocol.
+ |          ValueError: If the agent tool name cannot be determined.
+ |
+ |      Examples:
+ |          .. code-block:: python
+ |
+ |              from agent_framework import ChatAgent
+ |
+ |              # Create an agent
+ |              agent = ChatAgent(chat_client=client, name="research-agent", description="Performs research tasks")
+ |
+ |              # Convert the agent to a tool
+ |              research_tool = agent.as_tool()
+ |
+ |              # Use the tool with another agent
+ |              coordinator = ChatAgent(chat_client=client, name="coordinator", tools=research_tool)
+ |
+ |  async deserialize_thread(self, serialized_thread: Any, **kwargs: Any) -> agent_framework._threads.AgentThread
+ |      Deserialize a thread from its serialized state.
+ |
+ |      Args:
+ |          serialized_thread: The serialized thread data.
+ |
+ |      Keyword Args:
+ |          kwargs: Additional keyword arguments.
+ |
+ |      Returns:
+ |          A new AgentThread instance restored from the serialized state.
+ |
+ |  ----------------------------------------------------------------------
+ |  Data and other attributes inherited from BaseAgent:
+ |
+ |  DEFAULT_EXCLUDE = {'additional_properties'}
+ |
+ |  ----------------------------------------------------------------------
+ |  Methods inherited from agent_framework._serialization.SerializationMixin:
+ |
+ |  to_dict(self, *, exclude: set[str] | None = None, exclude_none: bool = True) -> dict[str, typing.Any]
+ |      Convert the instance and any nested objects to a dictionary.
+ |
+ |      This method performs deep serialization, automatically converting nested
+ |      ``SerializationProtocol`` objects, lists, and dictionaries containing
+ |      serializable objects. Non-serializable objects are skipped with debug logging.
+ |
+ |      Fields marked in ``DEFAULT_EXCLUDE`` and ``INJECTABLE`` are automatically
+ |      excluded from the output, as are any private attributes (starting with '_').
+ |
+ |      Keyword Args:
+ |          exclude: Additional field names to exclude from serialization beyond
+ |                  the default exclusions (``DEFAULT_EXCLUDE`` and ``INJECTABLE``).
+ |          exclude_none: Whether to exclude None values from the output. When True,
+ |                       None values are omitted from the dictionary. Defaults to True.
+ |
+ |      Returns:
+ |          Dictionary representation of the instance including a 'type' field
+ |          for type identification during deserialization (unless 'type' is excluded).
+ |
+ |  to_json(
+ |      self,
+ |      *,
+ |      exclude: set[str] | None = None,
+ |      exclude_none: bool = True,
+ |      **kwargs: Any
+ |  ) -> str
+ |      Convert the instance to a JSON string.
+ |
+ |      This is a convenience method that calls ``to_dict()`` and then serializes
+ |      the result using ``json.dumps()``. All the same serialization rules apply
+ |      as in ``to_dict()``, including automatic exclusion of injectable dependencies
+ |      and deep serialization of nested objects.
+ |
+ |      Keyword Args:
+ |          exclude: Additional field names to exclude from serialization.
+ |          exclude_none: Whether to exclude None values from the output. Defaults to True.
+ |          **kwargs: Additional keyword arguments passed through to ``json.dumps()``.
+ |                   Common options include ``indent`` for pretty-printing and
+ |                   ``ensure_ascii`` for Unicode handling.
+ |
+ |      Returns:
+ |          JSON string representation of the instance.
+ |
+ |  ----------------------------------------------------------------------
+ |  Class methods inherited from agent_framework._serialization.SerializationMixin:
+ |
+ |  from_dict(
+ |      value: collections.abc.MutableMapping[str, typing.Any],
+ |      /,
+ |      *,
+ |      dependencies: collections.abc.MutableMapping[str, typing.Any] | None = None
+ |  ) -> ~TClass
+ |      Create an instance from a dictionary with optional dependency injection.
+ |
+ |      This method reconstructs an object from its dictionary representation, automatically
+ |      handling type conversion and dependency injection. It supports three patterns of
+ |      dependency injection to handle different scenarios where external dependencies
+ |      need to be provided at deserialization time.
+ |
+ |      Args:
+ |          value: The dictionary containing the instance data (positional-only).
+ |                 Must include a 'type' field matching the class type identifier.
+ |
+ |      Keyword Args:
+ |          dependencies: A nested dictionary mapping type identifiers to their injectable dependencies.
+ |              The structure varies based on injection pattern:
+ |
+ |              - **Simple injection**: ``{"<type>": {"<parameter>": value}}``
+ |              - **Dict parameter injection**: ``{"<type>": {"<dict-parameter>": {"<key>": value}}}``
+ |              - **Instance-specific injection**: ``{"<type>": {"<field>:<value>": {"<parameter>": value}}}``
+ |
+ |      Returns:
+ |          New instance of the class with injected dependencies.
+ |
+ |      Raises:
+ |          ValueError: If the 'type' field in the data doesn't match the class type identifier.
+ |
+ |      Examples:
+ |          **Simple Client Injection** - OpenAI client dependency injection:
+ |
+ |          .. code-block:: python
+ |
+ |              from agent_framework.openai import OpenAIChatClient
+ |              from openai import AsyncOpenAI
+ |
+ |
+ |              # OpenAI chat client requires an AsyncOpenAI client instance
+ |              # The client is marked as INJECTABLE = {"client"} in OpenAIBase
+ |
+ |              # Serialized data contains only the model configuration
+ |              client_data = {
+ |                  "type": "open_ai_chat_client",
+ |                  "model_id": "gpt-4o-mini",
+ |                  # client is excluded from serialization
+ |              }
+ |
+ |              # Provide the OpenAI client during deserialization
+ |              openai_client = AsyncOpenAI(api_key="your-api-key")
+ |              dependencies = {"open_ai_chat_client": {"client": openai_client}}
+ |
+ |              # The chat client is reconstructed with the OpenAI client injected
+ |              chat_client = OpenAIChatClient.from_dict(client_data, dependencies=dependencies)
+ |              # Now ready to make API calls with the injected client
+ |
+ |          **Function Injection for Tools** - FunctionTool runtime dependency:
+ |
+ |          .. code-block:: python
+ |
+ |              from agent_framework import FunctionTool
+ |              from typing import Annotated
+ |
+ |
+ |              # Define a function to be wrapped
+ |              async def get_current_weather(location: Annotated[str, "The city name"]) -> str:
+ |                  # In real implementation, this would call a weather API
+ |                  return f"Current weather in {location}: 72°F and sunny"
+ |
+ |
+ |              # FunctionTool has INJECTABLE = {"func"}
+ |              function_data = {
+ |                  "type": "function_tool",
+ |                  "name": "get_weather",
+ |                  "description": "Get current weather for a location",
+ |                  # func is excluded from serialization
+ |              }
+ |
+ |              # Inject the actual function implementation during deserialization
+ |              dependencies = {"function_tool": {"func": get_current_weather}}
+ |
+ |              # Reconstruct the FunctionTool with the callable injected
+ |              weather_func = FunctionTool.from_dict(function_data, dependencies=dependencies)
+ |              # The function is now callable and ready for agent use
+ |
+ |          **Middleware Context Injection** - Agent execution context:
+ |
+ |          .. code-block:: python
+ |
+ |              from agent_framework._middleware import AgentRunContext
+ |              from agent_framework import BaseAgent
+ |
+ |              # AgentRunContext has INJECTABLE = {"agent", "result"}
+ |              context_data = {
+ |                  "type": "agent_run_context",
+ |                  "messages": [{"role": "user", "text": "Hello"}],
+ |                  "is_streaming": False,
+ |                  "metadata": {"session_id": "abc123"},
+ |                  # agent and result are excluded from serialization
+ |              }
+ |
+ |              # Inject agent and result during middleware processing
+ |              my_agent = BaseAgent(name="test-agent")
+ |              dependencies = {
+ |                  "agent_run_context": {
+ |                      "agent": my_agent,
+ |                      "result": None,  # Will be populated during execution
+ |                  }
+ |              }
+ |
+ |              # Reconstruct context with agent dependency for middleware chain
+ |              context = AgentRunContext.from_dict(context_data, dependencies=dependencies)
+ |              # Middleware can now access context.agent and process the execution
+ |
+ |          This injection system allows the agent framework to maintain clean separation
+ |          between serializable configuration and runtime dependencies like API clients,
+ |          functions, and execution contexts that cannot or should not be persisted.
+ |
+ |  from_json(
+ |      value: str,
+ |      /,
+ |      *,
+ |      dependencies: collections.abc.MutableMapping[str, typing.Any] | None = None
+ |  ) -> ~TClass
+ |      Create an instance from a JSON string.
+ |
+ |      This is a convenience method that parses the JSON string using ``json.loads()``
+ |      and then calls ``from_dict()`` to reconstruct the object. All dependency injection
+ |      capabilities are available through the ``dependencies`` parameter.
+ |
+ |      Args:
+ |          value: The JSON string containing the instance data (positional-only).
+ |                 Must be valid JSON that deserializes to a dictionary with a 'type' field.
+ |
+ |      Keyword Args:
+ |          dependencies: A nested dictionary mapping type identifiers to their injectable dependencies.
+ |                       See :meth:`from_dict` for detailed structure and examples of the three
+ |                       injection patterns (simple, dict parameter, and instance-specific).
+ |
+ |      Returns:
+ |          New instance of the class with any specified dependencies injected.
+ |
+ |      Raises:
+ |          json.JSONDecodeError: If the JSON string is malformed.
+ |          ValueError: If the parsed data doesn't contain a valid 'type' field.
+ |
+ |  ----------------------------------------------------------------------
+ |  Data descriptors inherited from agent_framework._serialization.SerializationMixin:
+ |
+ |  __dict__
+ |      dictionary for instance variables
+ |
+ |  __weakref__
+ |      list of weak references to the object
+ |
+ |  ----------------------------------------------------------------------
+ |  Data and other attributes inherited from agent_framework._serialization.SerializationMixin:
+ |
+ |  INJECTABLE = set()
+ |
+ |  ----------------------------------------------------------------------
+ |  Class methods inherited from typing.Generic:
+ |
+ |  __class_getitem__(...)
+ |      Parameterizes a generic class.
+ |
+ |      At least, parameterizing a generic class is the *main* thing this
+ |      method does. For example, for some generic class `Foo`, this is called
+ |      when we do `Foo[int]` - there, with `cls=Foo` and `params=int`.
+ |
+ |      However, note that this method is also called when defining generic
+ |      classes in the first place with `class Foo[T]: ...`.
+ |
+ |  __init_subclass__(...)
+ |      Function to initialize subclasses.
+
